@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>續杯綠意，食在環保 - 店家轉型支援平台</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.js"></script>
+    <style>
+        /* --- 全域與基礎設定 --- */
+        :root {
+            --primary-color: #2E7D32;
+            --primary-dark: #1B5E20;
+            --primary-light: #E8F5E9;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --bg-color: #F5F7F8;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: "微軟正黑體", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.8;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- 導覽列設計 --- */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 2px 15px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            letter-spacing: 1px;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-left: 20px;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        nav button:hover, nav button.active {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        /* --- 內容區塊共用設定 --- */
+        main {
+            flex-grow: 1;
+        }
+
+        .section-container {
+            display: none;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 50px;
+            background: var(--white);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .section-container.active {
+            display: block;
+        }
+
+        h1, h2 {
+            color: var(--primary-dark);
+            text-align: center;
+            margin-bottom: 40px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        /* --- 全新專業版首頁設計 --- */
+        
+        .hero-banner {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-bottom: 50px;
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.15);
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://picsum.photos/seed/restaurant/1200/600');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(27, 94, 32, 0.85), rgba(46, 125, 50, 0.6));
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            color: var(--white);
+            padding: 0 40px;
+        }
+
+        .hero-content h1 {
+            color: var(--white);
+            font-size: 36px;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .hero-content p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+
+        .btn-primary {
+            background-color: #FFF;
+            color: var(--primary-dark);
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: inline-block;
+            margin: 0 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--white);
+            border: 2px solid var(--white);
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            margin: 0 10px;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--white);
+            color: var(--primary-dark);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: var(--bg-color);
+            padding: 30px 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s;
+            border: 1px solid #E0E0E0;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: var(--primary-light);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            color: var(--primary-dark);
+            font-size: 20px;
+            margin: 0 0 15px 0;
+            border: none;
+            padding: 0;
+        }
+
+        .feature-card p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* 影音介紹與按鈕區塊 */
+        .media-section {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            background: var(--white);
+            margin-bottom: 30px;
+        }
+
+        .media-text {
+            flex: 1;
+        }
+
+        .media-text h2 {
+            text-align: left;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .media-video {
+            flex: 1;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        /* --- 其他頁面共用樣式 --- */
+        h3.guide-title {
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+
+        .article-text {
+            text-indent: 2em;
+            margin-bottom: 1.5em;
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        /* 部落格卡片 */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .blog-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #EEEEEE;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .blog-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .blog-content {
+            padding: 25px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .blog-tag {
+            background-color: var(--primary-light);
+            color: var(--primary-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            align-self: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .blog-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 0 0 10px 0;
+            line-height: 1.5;
+        }
+
+        .read-more-btn {
+            margin-top: auto;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        /* 比較表格設計 */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background-color: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #EEEEEE;
+        }
+
+        .comparison-table th {
+            background-color: var(--primary-color);
+            color: var(--white);
+            font-weight: bold;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background-color: var(--bg-color);
+        }
+
+        /* FAQ 卡片 */
+        .faq-card {
+            background-color: var(--white);
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            padding: 25px;
+            transition: box-shadow 0.3s;
+        }
+
+        .faq-card:hover {
+            box-shadow: 0 6px 15px rgba(0,0,0,0.05);
+        }
+
+        .faq-q {
+            font-weight: bold;
+            color: var(--primary-dark);
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        .faq-q::before {
+            content: "Q";
+            font-size: 20px;
+            font-weight: 900;
+            margin-right: 12px;
+            color: #FF9800;
+            background: #FFF3E0;
+            padding: 2px 10px;
+            border-radius: 6px;
+        }
+
+        .faq-a {
+            color: var(--text-muted);
+            padding-left: 45px;
+            line-height: 1.7;
+        }
+
+        /* 文章內頁 */
+        .article-detail-img {
+            width: 100%;
+            height: auto;
+            max-height: 450px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            margin-bottom: 25px;
+            color: var(--text-muted);
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .back-btn:hover {
+            color: var(--primary-color);
+        }
+
+        /* 團隊介紹卡片設計 */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .team-card {
+            background-color: var(--white);
+            border: 1px solid #EEEEEE;
+            border-radius: 12px;
+            padding: 35px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border-color: var(--primary-light);
+        }
+
+        .team-avatar {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .team-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+
+        .team-dept {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .team-role {
+            display: inline-block;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* 遊戲區塊 */
+        #game-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.08);
+        }
+
+        /* 頁尾設計 */
+        footer {
+            background-color: var(--primary-dark);
+            color: var(--white);
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 60px;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🌿 綠色食堂轉型支援網</div>
+        <nav>
+            <button onclick="showSection('home')" class="nav-btn active" id="btn-home">首頁理念</button>
+            <button onclick="showSection('guide')" class="nav-btn" id="btn-guide">行動指南</button>
+            <button onclick="showSection('faq')" class="nav-btn" id="btn-faq">問答與資源</button>
+            <button onclick="showSection('news')" class="nav-btn" id="btn-news">成功案例</button>
+            <button onclick="showSection('game')" class="nav-btn" id="btn-game">模擬體驗</button>
+            <button onclick="showSection('team')" class="nav-btn" id="btn-team">團隊介紹</button>
+        </nav>
+    </header>
+
+    <main>
+        <div id="home" class="section-container active">
+            
+            <div class="hero-banner">
+                <div class="hero-bg"></div>
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <h1>迎向綠色新浪潮，升級您的餐飲競爭力</h1>
+                    <p>告別免洗餐具帶來的長期成本與環境負擔。我們提供最完整的轉型方案，協助在地店家無痛升級，打造高質感的現代綠色食堂。</p>
+                    <div>
+                        <button class="btn-primary" onclick="showSection('game')">免費經營診斷</button>
+                        <button class="btn-outline" onclick="showSection('guide')">查看轉型指南</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>降低長遠營運成本</h3>
+                    <p>初期投資標準化餐具與洗滌方案，將大幅省下每月不斷消耗的免洗紙盒與塑膠袋採購費用。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✨</div>
+                    <h3>提升品牌視覺質感</h3>
+                    <p>漂亮的容器能瞬間增加餐點的高級感，提升顧客好感度，更增加年輕客群拍照打卡的意願。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>符合法規與新趨勢</h3>
+                    <p>超前部署應對日益嚴格的環保法規，將「被動的配合」轉化為「主動的品質承諾」，建立優良商譽。</p>
+                </div>
+            </div>
+
+            <div class="media-section">
+                <div class="media-text">
+                    <h2>危機，正是轉機</h2>
+                    <p style="color: #555; line-height: 1.8; margin-bottom: 20px;">
+                        面對法規，許多老闆擔心利潤被額外成本吃掉，更擔心洗碗增加員工負擔。但這其實是難得的品牌升級機會。<br><br>
+                        當您率先改用具質感的重複性器具，您賣的就不只是一頓飯，而是對品質的堅持。轉型不需要一次到位，跟著我們規劃的步驟，這將是一次順利且充滿意義的升級。
+                    </p>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn-outline" style="color: #2E7D32; border-color: #2E7D32;" onclick="showSection('faq')">了解常見問題</button>
+                        
+                        <a href="https://youtu.be/iRRafay-R-0" target="_blank" class="btn-primary" style="background-color: #E53935; color: white; display: inline-flex; align-items: center; gap: 8px; margin: 0;">
+                            <span>▶</span> 觀看宣導影片
+                        </a>
+                    </div>
+                </div>
+
+                <div class="media-video" style="transition: transform 0.3s; cursor: pointer;" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                    <div class="video-cover" id="videoCover" style="background-image: url('222.png'); width:100%; height:100%; background-size:cover; background-position:center; border-radius:12px; position:relative;">
+                        <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.2); display: flex; justify-content: center; align-items: center; border-radius: 12px; transition: background 0.3s;">
+                            <a href="https://youtu.be/iRRafay-R-0" target="_blank" style="display: inline-flex; text-decoration: none;">
+                                <div style="width: 68px; height: 48px; background-color: #E53935; border-radius: 12px; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.3); transition: transform 0.2s;">
+                                    <div style="width: 0; height: 0; border-style: solid; border-width: 10px 0 10px 20px; border-color: transparent transparent transparent white; margin-left: 5px;"></div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="guide" class="section-container">
+            <h2>系統化轉型：無痛升級三部曲</h2>
+            <p class="article-text" style="text-indent: 0; text-align: center;">千萬不要急著一次把所有東西都換掉！循序漸進才是最穩健的經營之道。</p>
+
+            <h3 class="guide-title">第一部曲：評估與挑選「內用」餐具</h3>
+            <p class="article-text">維持外帶模式不變，先從內用的碗盤筷子開始替換。這能將初期的適應壓力降到最低。我們為您整理了市面上最常見的四種環保餐具材質評估：</p>
+            
+            <table class="comparison-table">
+                <tr>
+                    <th>材質種類</th>
+                    <th>耐用程度</th>
+                    <th>建置成本</th>
+                    <th>適用店家類型與建議</th>
+                </tr>
+                <tr>
+                    <td><strong>食品級不鏽鋼</strong></td>
+                    <td>極高 (耐摔防破)</td>
+                    <td>中等</td>
+                    <td>適合傳統小吃、熱湯麵店。導熱快需注意防燙設計。</td>
+                </tr>
+                <tr>
+                    <td><strong>美耐皿 (樹酯)</strong></td>
+                    <td>高 (不易破)</td>
+                    <td>低</td>
+                    <td>適合一般便當、自助餐。需注意不可微波及刮痕汰換。</td>
+                </tr>
+                <tr>
+                    <td><strong>陶瓷</strong></td>
+                    <td>中 (易碎)</td>
+                    <td>較高</td>
+                    <td>適合咖啡廳、精緻簡餐。能大幅提升餐點的高級感。</td>
+                </tr>
+                <tr>
+                    <td><strong>強化玻璃</strong></td>
+                    <td>中 (易碎)</td>
+                    <td>中等</td>
+                    <td>適合冷飲店、甜點店。透明視覺能增加食物吸引力。</td>
+                </tr>
+            </table>
+
+            <h3 class="guide-title">第二部曲：解決「清潔與人力」問題</h3>
+            <p class="article-text">這是老闆們最頭痛的一環。如果店內空間足夠，投資一台「營業用高溫洗碗機」能省下大量人力與水費。如果店面空間狹小或嚴重缺工，強烈建議尋求「在地專業餐具洗滌廠」合作。他們每天會配送乾淨的碗盤來，並把髒碗盤收走，換算下來每個月的月費，往往比您自己買紙碗還要便宜。</p>
+
+            <h3 class="guide-title">第三部曲：讓顧客成為您的「環保代言人」</h3>
+            <p class="article-text">在店內顯眼處張貼設計溫暖的公告，例如：「為了給您更安全、無毒的用餐環境，我們全面升級高溫殺菌餐具」。把被動的配合法規，轉化為主動為顧客健康把關的承諾。這不僅能減少顧客不適應的抱怨，反而能贏得滿滿的掌聲與忠誠度。</p>
+        </div>
+
+        <div id="faq" class="section-container">
+            <h2>老闆們的真實心聲：常見問答與資源</h2>
+            <p class="article-text">我們走訪了許多正在轉型路上的店家，整理出大家最擔心的幾個問題，並提供實務上的解決方案。</p>
+
+            <div class="faq-card">
+                <div class="faq-q">內用的不鏽鋼筷子和湯匙，常常被客人不小心帶走怎麼辦？</div>
+                <div class="faq-a">這是初期最常見的耗損。建議作法是：將垃圾桶與廚餘桶的開口改小，並在上方設置明顯的「餐具回收區」。此外，可以在筷子尾端雷射雕刻店名，這不僅能降低遺失率，就算客人真的帶走，也成了另類的品牌宣傳品。</div>
+            </div>
+
+            <div class="faq-card">
+                <div class="faq-q">我們店裡的廚房空間非常小，根本放不下洗碗機，該怎麼辦？</div>
+                <div class="faq-a">空間受限的店家正是「餐具外包清洗服務」的最大受惠者。您只需要在店外或角落騰出一個放置「回收整理箱」的空間即可。清洗廠會在非營業時間進行收送，完全不會佔用您寶貴的廚房作業空間。</div>
+            </div>
+
+            <div class="faq-card">
+                <div class="faq-q">換了環保杯之後，清洗如果沒洗乾淨被客訴怎麼辦？</div>
+                <div class="faq-a">材質的選擇很關鍵。裝味道較重的飲料（如咖啡、茶），建議使用玻璃或不鏽鋼材質。若有預算，添購一台小型的「高溫殺菌烘碗機」，不僅能去除異味，熱騰騰的杯子也會讓客人覺得特別衛生。</div>
+            </div>
+
+            <h3 class="guide-title" style="margin-top: 40px;">🔗 實用轉型資源補給站</h3>
+            <div style="background-color: #FFF8E1; padding: 25px; border-left: 6px solid #FFC107; border-radius: 8px;">
+                <ul style="line-height: 2; margin: 0; color: #555;">
+                    <li><strong>政府補助查詢：</strong> 各縣市環保局均有不定期推出「餐飲業減塑補助計畫」，最高可補助購買洗碗機或環保餐具的 50% 費用。（請洽當地環保局官網）</li>
+                    <li><strong>在地洗滌服務媒合：</strong> 尋找地區性的商圈發展協會，許多協會目前都有與大型專業清洗廠簽訂「商圈團體優惠價」，比單獨簽約更划算。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="news" class="section-container">
+            <h2>轉型專欄：看看別人怎麼成功</h2>
+            <p style="text-align: center; color: #666666;">精選國內外店家的真實轉型故事與創新技術，給您滿滿的經營靈感。</p>
+            
+            <div class="blog-grid">
+                <div class="blog-card" onclick="showSection('article-1')">
+                    <img src="https://picsum.photos/seed/cafe2/600/400" alt="法國速食店" class="blog-image">
+                    <div class="blog-content">
+                        <span class="blog-tag">國際借鏡</span>
+                        <h3 class="blog-title">法國速食業革命：精美餐盒成為打卡新寵</h3>
+                        <p class="blog-excerpt">法國落實內用禁止一次性包裝後，許多速食店改用可重複清洗的硬質精美餐盒。這不僅提升了用餐體驗，更增加了消費者主動拍照分享的意願。</p>
+                        <div class="read-more-btn">閱讀全文 →</div>
+                    </div>
+                </div>
+
+                <div class="blog-card" onclick="showSection('article-2')">
+                    <img src="https://picsum.photos/seed/cup/600/400" alt="循環杯" class="blog-image">
+                    <div class="blog-content">
+                        <span class="blog-tag">國內趨勢</span>
+                        <h3 class="blog-title">循環杯進駐商圈：友善環境帶來穩定新客源</h3>
+                        <p class="blog-excerpt">國內多處熱門商圈成功導入循環杯系統。現代消費者對友善環境的商業模式接受度極高，甚至願意為此改變消費路徑，帶來穩定客源。</p>
+                        <div class="read-more-btn">閱讀全文 →</div>
+                    </div>
+                </div>
+
+                <div class="blog-card" onclick="showSection('article-3')">
+                    <img src="123.png" alt="甘蔗渣與稻殼餐具" class="blog-image" onerror="this.src='https://picsum.photos/seed/plant/600/400'">
+                    <div class="blog-content">
+                        <span class="blog-tag">產業創新</span>
+                        <h3 class="blog-title">農業廢棄物立大功：稻殼變身安全餐具</h3>
+                        <p class="blog-excerpt">台灣年輕團隊運用巧思，將製糖後廢棄的甘蔗渣與碾米後的稻殼，透過專利技術再製成耐熱餐具。解決了農業廢棄物問題，更提供安全新選擇。</p>
+                        <div class="read-more-btn">閱讀全文 →</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="article-1" class="section-container">
+            <div class="back-btn" onclick="showSection('news')">← 返回專欄</div>
+            <span class="blog-tag" style="display: inline-block; margin-bottom: 15px;">國際借鏡</span>
+            <h1 style="text-align: left; margin-top: 0;">法國速食業革命：精美餐盒成為打卡新寵</h1>
+            <img src="https://picsum.photos/seed/cafe2/1000/500" alt="法國速食店" class="article-detail-img">
+            
+            <p class="article-text">法國在推動內用限塑政策時，一開始確實引起了不小的恐慌。許多大型跨國速食連鎖店被迫在短時間內將所有的紙杯、紙盒替換成可重複清洗的硬質餐具。當時許多經營者非常擔憂，認為清洗這些大量的餐具會耗費極高的水費與額外的人力成本，進而影響整家店的利潤空間。</p>
+            
+            <p class="article-text">然而，實際執行後卻出現了意想不到的轉機。這些企業將原本拋棄式的紅底黃字紙盒，重新設計成材質堅固、外觀精緻可愛的硬殼薯條盒與冷飲杯。沒想到這樣的小改變，讓這些餐具成為許多年輕人來到店裡拍照打卡的新道具。顧客的用餐體驗不但沒有打折，反而因為拿著有份量的餐具而覺得餐點質感大幅提升了。</p>
+
+            <p class="article-text">從長遠的營運角度來看，店家省下了每天必須不斷進貨的大量紙盒與包裝紙成本，整體的營運其實變得更加健康且具備效益。這個成功的例子證明了，只要願意在轉型的初期投入心思去改變與適應，後續所帶來的品牌價值提升與實質的環保效益，絕對是物超所值的。</p>
+        </div>
+
+        <div id="article-2" class="section-container">
+            <div class="back-btn" onclick="showSection('news')">← 返回專欄</div>
+            <span class="blog-tag" style="display: inline-block; margin-bottom: 15px;">國內趨勢</span>
+            <h1 style="text-align: left; margin-top: 0;">循環杯進駐商圈：友善環境帶來穩定新客源</h1>
+            <img src="https://picsum.photos/seed/cup/1000/500" alt="循環杯" class="article-detail-img">
+            
+            <p class="article-text">除了國際間的改變，國內許多熱門商圈近年來也開始積極導入循環杯與餐具租借系統。起初，許多傳統小吃店和飲料店的老闆非常抗拒，認為要客人付押金借杯子，喝完之後還要找地方歸還，實在是太麻煩了，這種做法一定會把原本的客人都嚇跑。</p>
+            
+            <p class="article-text">但隨著系統正式推行後，許多店家觀察到的數據卻反映出完全不同的風景。現代消費者的環保意識其實遠比我們想像的高，許多願意主動使用循環餐具的客人，本身就是對生活品質有要求、且具有穩定消費能力的優質客群。這些客人甚至會刻意繞路，專程走到有提供環保餐具的店家進行消費，給予實質的支持。</p>
+
+            <p class="article-text">當店家願意配合政策，甚至主動貼出歡迎使用循環餐具的公告時，無形中就是在向路過的客人傳遞一個訊息：這是一家負責任、有質感的優質店家。只要店家在初期多花一點點心思向客人溫和地說明使用方式，通常都能獲得極高的認同感，並成功將這群重視環境的消費者轉化為店裡死忠的老主顧。</p>
+        </div>
+
+        <div id="article-3" class="section-container">
+            <div class="back-btn" onclick="showSection('news')">← 返回專欄</div>
+            <span class="blog-tag" style="display: inline-block; margin-bottom: 15px;">產業創新</span>
+            <h1 style="text-align: left; margin-top: 0;">農業廢棄物立大功：甘蔗渣與稻殼變身安全餐具</h1>
+            <img src="123.png" alt="甘蔗渣與稻殼餐具" class="article-detail-img" onerror="this.src='https://picsum.photos/seed/plant/1000/500'">
+            
+            <p class="article-text">在台灣，我們每年都會產生數量驚人的農業廢棄物，例如製糖產業留下來的大量甘蔗渣，或是碾米過程後剩下的無數稻殼。過去這些東西多半只能當作廢棄物燒掉，或是默默成為田間的堆肥。但現在，台灣的年輕創新團隊利用卓越的專利技術，將這些原本毫無價值的廢棄物，搖身一變成為了兼具質感與實用性的環保餐具。</p>
+            
+            <p class="article-text">比起傳統的塑膠材料，或者是需要不斷砍伐樹木來製造的紙餐盒，這類由純植物纖維高壓製成的餐具不但具有良好的耐高溫特性，而且完全不含有害的化學物質。這對於重視食安的餐飲業者來說，無疑是一個極大的亮點。當老闆選用這類餐具來裝盛熱湯或剛起鍋的熱食時，可以非常自豪地向客人保證，我們的餐具遇熱絕對不會釋放毒素。</p>
+
+            <p class="article-text">客人感受到店家的用心，吃得安心之餘，對整家店的信任度自然就會大幅提高。這種創新技術不僅有效解決了台灣本土的農業廢棄物問題，賦予資源新生命，也為在第一線打拼的餐飲業者提供了一個安全、美觀，且充滿濃厚在地關懷精神的新選擇。</p>
+        </div>
+
+        <div id="game" class="section-container">
+            <h2>綠色食堂：老闆的經營抉擇</h2>
+            <p style="text-align: center; color: #666666;">經營一家店不容易，這是一個三分鐘的模擬小測試。<br>請根據畫面提示做出您的決定，看看會為未來的營運帶來什麼改變。</p>
+            <div id="game-container"></div>
+        </div>
+
+        <div id="team" class="section-container">
+            <h2>企劃團隊介紹</h2>
+            <p style="text-align: center; color: #666666; margin-bottom: 40px;">
+                我們是來自教育科技學系的專案團隊，致力於透過數位資訊推廣綠色食堂與環保理念。
+            </p>
+            <div class="team-grid">
+                <div class="team-card">
+                    <div class="team-avatar">👨‍🏫</div>
+                    <div class="team-name">吳晏瑋</div>
+                    <div class="team-dept">教科二B | 414737063</div>
+                    <div class="team-role">企劃組員</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">💻</div>
+                    <div class="team-name">徐朗恩</div>
+                    <div class="team-dept">教科二A | 413736512</div>
+                    <div class="team-role">撰寫網站、資料分析</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">📊</div>
+                    <div class="team-name">陳立哲</div>
+                    <div class="team-dept">教科二A | 413730721</div>
+                    <div class="team-role">資料分析</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">📈</div>
+                    <div class="team-name">王軍諺</div>
+                    <div class="team-dept">教科二A | 413730622</div>
+                    <div class="team-role">資料分析</div>
+                </div>
+                <div class="team-card">
+                    <div class="team-avatar">📋</div>
+                    <div class="team-name">吳堉昌</div>
+                    <div class="team-dept">教科二A | 413730515</div>
+                    <div class="team-role">資料分析</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <p style="margin: 0; font-size: 16px; font-weight: bold;">「續杯綠意，食在環保」專案企劃</p>
+        <p style="font-size: 13px; color: #A5D6A7; margin-top: 8px;">致力於協助在地商圈店家實現無痛減塑與品牌升級 © 2026</p>
+    </footer>
+
+    <script>
+        // --- 網頁導覽邏輯 ---
+        function showSection(sectionId) {
+            let sections = document.getElementsByClassName('section-container');
+            for (let i = 0; i < sections.length; i++) {
+                sections[i].classList.remove('active');
+            }
+            
+            let btns = document.getElementsByClassName('nav-btn');
+            for (let i = 0; i < btns.length; i++) {
+                btns[i].classList.remove('active');
+            }
+            
+            document.getElementById(sectionId).classList.add('active');
+            
+            if (sectionId.startsWith('article-')) {
+                document.getElementById('btn-news').classList.add('active');
+            } else if (document.getElementById('btn-' + sectionId)) {
+                document.getElementById('btn-' + sectionId).classList.add('active');
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- p5.js 經營模擬器核心邏輯 ---
+        let gameStage = 0;
+        let money = 50000;
+        let monthlyExpense = 0;
+        let reputation = 50;
+        let staffHappy = 80;
+        
+        let choiceDish = "";
+        let choiceWash = "";
+        let finalReport = "";
+
+        function setup() {
+            let canvas = createCanvas(800, 480);
+            canvas.parent('game-container');
+            textAlign(CENTER, CENTER);
+            textFont("微軟正黑體");
+        }
+
+        function draw() {
+            background(250, 252, 250);
+            // 頂部狀態列
+            fill(255);
+            stroke(224, 224, 224);
+            rect(20, 20, 760, 60, 8);
+            
+            noStroke();
+            fill(51, 51, 51);
+            textSize(16);
+            text("可用資金: $" + money, 110, 50);
+            text("每月預估耗費: $" + monthlyExpense, 320, 50);
+            text("品牌好感: " + reputation, 530, 50);
+            text("員工開心度: " + staffHappy, 670, 50);
+
+            if (gameStage === 0) {
+                fill(46, 125, 50);
+                textSize(26);
+                text("歡迎來到綠色食堂經營模擬器", width / 2, 160);
+                fill(80);
+                textSize(16);
+                text("您手上有五萬元的周轉資金，店鋪即將面臨環保轉型。\n接下來您將做出兩個關鍵決定，這將直接影響您未來的經營狀況。", width / 2, 220);
+                drawButton(300, 320, 200, 60, "開始評估", color(46, 125, 50), color(255));
+            } 
+            else if (gameStage === 1) {
+                fill(46, 125, 50);
+                textSize(22);
+                text("第一步：決定內用餐具的材質", width / 2, 130);
+                fill(80);
+                textSize(15);
+                text("政府規定內用不能給塑膠袋跟紙碗了，您的決策是？", width / 2, 170);
+                drawButton(50, 220, 220, 110, "維持現狀用免洗紙碗\n(不需投資/每月買紙碗極貴)", color(255, 243, 243), color(211, 47, 47));
+                drawButton(290, 220, 220, 110, "換耐摔的不鏽鋼/美耐皿\n(花點錢買碗/省下長久耗材)", color(240, 248, 255), color(25, 118, 210));
+                drawButton(530, 220, 220, 110, "換高質感陶瓷餐具\n(初期花大錢/質感極佳客源多)", color(232, 245, 233), color(46, 125, 50));
+            }
+            else if (gameStage === 2) {
+                fill(46, 125, 50);
+                textSize(22);
+                text("第二步：解決碗盤清潔問題", width / 2, 130);
+                fill(80);
+                textSize(15);
+                text("換了環保餐具後，每天都會有山一樣高的碗盤，您打算怎麼處理？", width / 2, 170);
+                drawButton(50, 220, 220, 110, "叫員工下班前慢慢洗\n(最省錢/員工非常勞累易離職)", color(255, 243, 243), color(211, 47, 47));
+                drawButton(290, 220, 220, 110, "投資營業用洗碗機\n(初期花大錢/省水省力護員工)", color(240, 248, 255), color(25, 118, 210));
+                drawButton(530, 220, 220, 110, "包給專業洗碗廠處理\n(免買機器免空間/每月固定支出)", color(232, 245, 233), color(46, 125, 50));
+            }
+            else if (gameStage === 3) {
+                fill(46, 125, 50);
+                textSize(24);
+                text("📄 您的專屬轉型診斷報告", width / 2, 130);
+                fill(80);
+                textSize(17);
+                let lines = finalReport.split('\n');
+                for (let i = 0; i < lines.length; i++) {
+                    text(lines[i], width / 2, 180 + (i * 38));
+                }
+                drawButton(300, 390, 200, 50, "重新體驗", color(100), color(255));
+            }
+        }
+
+        function drawButton(x, y, w, h, labelText, bgColor, textColor) {
+            fill(bgColor);
+            stroke(textColor);
+            strokeWeight(1);
+            rect(x, y, w, h, 10); 
+            noStroke();
+            fill(textColor);
+            textSize(15);
+            text(labelText, x + w / 2, y + h / 2);
+        }
+
+        function mousePressed() {
+            if (mouseX < 0 || mouseX > width || mouseY < 0 || mouseY > height) return;
+            if (gameStage === 0) {
+                if (mouseX > 300 && mouseX < 500 && mouseY > 320 && mouseY < 380) {
+                    gameStage = 1;
+                }
+            } 
+            else if (gameStage === 1) {
+                if (mouseY > 220 && mouseY < 330) {
+                    if (mouseX > 50 && mouseX < 270) {
+                        choiceDish = "免洗";
+                        monthlyExpense += 15000;
+                        reputation -= 15;
+                        gameStage = 3; 
+                        generateReport();
+                    } else if (mouseX > 290 && mouseX < 510) {
+                        choiceDish = "不鏽鋼";
+                        money -= 8000;
+                        reputation += 10;
+                        gameStage = 2;
+                    } else if (mouseX > 530 && mouseX < 750) {
+                        choiceDish = "陶瓷";
+                        money -= 20000;
+                        reputation += 25;
+                        gameStage = 2;
+                    }
+                }
+            }
+            else if (gameStage === 2) {
+                if (mouseY > 220 && mouseY < 330) {
+                    if (mouseX > 50 && mouseX < 270) {
+                        choiceWash = "員工手洗";
+                        monthlyExpense += 1000; 
+                        staffHappy -= 45;
+                        gameStage = 3;
+                        generateReport();
+                    } else if (mouseX > 290 && mouseX < 510) {
+                        choiceWash = "洗碗機";
+                        money -= 30000;
+                        monthlyExpense += 2000; 
+                        staffHappy += 10;
+                        gameStage = 3;
+                        generateReport();
+                    } else if (mouseX > 530 && mouseX < 750) {
+                        choiceWash = "外包廠";
+                        monthlyExpense += 8000; 
+                        staffHappy += 20;
+                        gameStage = 3;
+                        generateReport();
+                    }
+                }
+            }
+            else if (gameStage === 3) {
+                if (mouseX > 300 && mouseX < 500 && mouseY > 390 && mouseY < 440) {
+                    gameStage = 0;
+                    money = 50000;
+                    monthlyExpense = 0;
+                    reputation = 50;
+                    staffHappy = 80;
+                    choiceDish = "";
+                    choiceWash = "";
+                }
+            }
+        }
+
+        function generateReport() {
+            if (choiceDish === "免洗") {
+                finalReport = "【危機警告】您選擇維持現狀。\n雖然不用買設備，但每個月高達一萬五千元的紙碗開銷正嚴重侵蝕利潤。\n此外，客人的環保意識抬頭，店鋪形象已開始下滑，\n強烈建議您重新評估，開始進行階段性的替換方案！";
+            } else {
+                let dishText = choiceDish === "陶瓷" ?
+"高質感的陶瓷餐具大幅提升了餐點價值，成功吸引網美客群打卡！" : "耐用的不鏽鋼餐具為您省下了可觀的耗材費，營業淨利顯著提升！";
+                let washText = "";
+                let warningText = "";
+                if (choiceWash === "員工手洗") {
+                    washText = "但要求員工在營業疲勞後繼續手洗大量碗盤，";
+                    warningText = "目前員工體力嚴重透支，近期隨時有離職風險，建議立即尋求清洗協助！";
+                } else if (choiceWash === "洗碗機") {
+                    washText = "並且明智地投資了洗碗設備。這雖然讓初期資金較緊，";
+                    warningText = "但成功保住了員工的體力，整間店的營運變得非常健康穩定。";
+                } else if (choiceWash === "外包廠") {
+                    washText = "而聰明地將清洗工作外包，不但解決了店面廚房太小的問題，";
+                    warningText = "員工也能專心服務客人，這是一個非常具有遠見的現代化經營模式。";
+                }
+
+                finalReport = "【經營診斷結果】\n您做出了不錯的改變！" + dishText + "\n" + washText + "\n" + warningText;
+            }
+        }
+    </script>
+</body>
+</html>
